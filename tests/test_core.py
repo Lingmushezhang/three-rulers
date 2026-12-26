@@ -38,6 +38,26 @@ def test_invalid_price_is_rejected() -> None:
         analyze(price=0, eps_ttm=5)
 
 
+def test_distorted_year_can_stay_out_of_band() -> None:
+    report = analyze(
+        price=100,
+        eps_ttm=5,
+        years=[
+            YearBand(2024, high_price=120, low_price=80, eps=4),
+            YearBand(
+                2025,
+                high_price=500,
+                low_price=400,
+                eps=1,
+                include_in_band=False,
+            ),
+        ],
+    )
+    assert report.band.years == 2
+    assert report.band.usable_years == 1
+    assert report.band.highest_multiple == 30
+
+
 def test_load_year_bands(tmp_path) -> None:
     path = tmp_path / "band.csv"
     path.write_text(
