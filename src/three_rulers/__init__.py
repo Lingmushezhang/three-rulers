@@ -3,4 +3,4 @@
 from .core import BandStats, RulerReport, YearBand, analyze, load_year_bands
 
 __all__ = ["BandStats", "RulerReport", "YearBand", "analyze", "load_year_bands"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"
