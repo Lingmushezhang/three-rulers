@@ -1,0 +1,11 @@
+year,high_price,low_price,eps,include,note
+2017,87.50,61.95,3.25,yes,fiscal EPS ended 2017-06-30
+2018,116.18,83.83,2.13,no,distorted by one-time tax charge
+2019,159.55,97.20,5.06,yes,fiscal EPS ended 2019-06-30
+2020,232.86,132.52,5.76,yes,fiscal EPS ended 2020-06-30
+2021,349.67,211.94,8.05,yes,fiscal EPS ended 2021-06-30
+2022,338.00,213.43,9.65,yes,fiscal EPS ended 2022-06-30
+2023,384.30,219.35,9.68,yes,fiscal EPS ended 2023-06-30
+2024,468.35,366.50,11.80,yes,fiscal EPS ended 2024-06-30
+2025,555.45,344.79,13.64,yes,includes OpenAI-related gains and losses
+2026,559.15,349.20,17.95,yes,includes OpenAI-related gains; year not complete at input date
