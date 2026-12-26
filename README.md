@@ -54,8 +54,13 @@ For each usable year:
 - low multiple = low price / EPS
 
 Years with zero or negative EPS are counted but excluded from multiple
-statistics. The note column is the right place to mark distorted years, stock
-splits, one-off gains, or a different EPS basis.
+statistics. Add an optional `include` column and set it to `no` for a distorted
+year that should remain visible in the file but stay out of the band. The note
+column is the right place to explain distorted years, stock splits, one-off
+gains, or a different EPS basis.
+
+See [examples/microsoft.md](examples/microsoft.md) for a worked real-company
+example with dated inputs and sources.
 
 ## Python API
 
@@ -87,7 +92,7 @@ print(report.band.current_percentile)
 
 ## Status
 
-Version 0.1.0 is an alpha release. Issues and pull requests are welcome,
+Version 0.2.0 is an alpha release. Issues and pull requests are welcome,
 especially reproducible calculation cases and documentation improvements.
 
 ## License
