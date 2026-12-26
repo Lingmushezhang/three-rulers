@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "three-rulers"
+version = "0.1.0"
+description = "Transparent valuation arithmetic: earnings yield, cash yield, and a historical multiple band."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Shulong Song" }]
+keywords = ["valuation", "earnings-yield", "free-cash-flow", "research-tools"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Financial and Insurance Industry",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business :: Financial :: Investment",
+]
+
+[project.scripts]
+three-rulers = "three_rulers.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Lingmushezhang/three-rulers"
+Repository = "https://github.com/Lingmushezhang/three-rulers"
+Issues = "https://github.com/Lingmushezhang/three-rulers/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
