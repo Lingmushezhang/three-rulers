@@ -23,6 +23,7 @@ class YearBand:
     low_price: float
     eps: float
     note: str = ""
+    include_in_band: bool = True
 
     @property
     def high_multiple(self) -> float | None:
@@ -118,10 +119,14 @@ def analyze(
     )
 
     low_multiples = [
-        value for item in year_list if (value := item.low_multiple) is not None
+        value
+        for item in year_list
+        if item.include_in_band and (value := item.low_multiple) is not None
     ]
     high_multiples = [
-        value for item in year_list if (value := item.high_multiple) is not None
+        value
+        for item in year_list
+        if item.include_in_band and (value := item.high_multiple) is not None
     ]
     all_multiples = low_multiples + high_multiples
     band = BandStats(
@@ -157,7 +162,9 @@ def load_year_bands(path: str | Path) -> list[YearBand]:
     """Load yearly bands from CSV.
 
     Required columns: year, high_price, low_price, eps.
-    Optional column: note.
+    Optional columns: include (yes/no) and note. Set include to no for a
+    distorted year that should stay visible in the file but stay out of the
+    band statistics.
     """
 
     rows: list[YearBand] = []
@@ -177,6 +184,8 @@ def load_year_bands(path: str | Path) -> list[YearBand]:
                         low_price=float(row["low_price"]),
                         eps=float(row["eps"]),
                         note=(row.get("note") or "").strip(),
+                        include_in_band=(row.get("include") or "yes").strip().lower()
+                        not in {"no", "false", "0"},
                     )
                 )
             except (TypeError, ValueError) as exc:
