@@ -55,7 +55,10 @@ For each usable year:
 
 Years with zero or negative EPS are counted but excluded from multiple
 statistics. Add an optional `include` column and set it to `no` for a distorted
-year that should remain visible in the file but stay out of the band. The note
+year that should remain visible in the file but stay out of the band. Each year
+may appear only once, `include` accepts only `yes` or `no` (plus `true`/`false`
+and `1`/`0`), and non-finite numbers such as NaN or infinity are rejected
+rather than turned into meaningless yields. The note
 column is the right place to explain distorted years, stock splits, one-off
 gains, or a different EPS basis.
 
@@ -92,7 +95,7 @@ print(report.band.current_percentile)
 
 ## Status
 
-Version 0.2.0 is an alpha release. Issues and pull requests are welcome,
+Version 0.2.1 is an alpha release. Issues and pull requests are welcome,
 especially reproducible calculation cases and documentation improvements.
 
 ## License

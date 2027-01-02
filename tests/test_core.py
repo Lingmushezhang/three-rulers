@@ -68,3 +68,54 @@ def test_load_year_bands(tmp_path) -> None:
     assert rows[0].year == 2025
     assert rows[0].high_multiple == 30
     assert rows[0].note == "clean"
+
+
+def test_non_finite_inputs_are_rejected() -> None:
+    with pytest.raises(ValueError, match="price"):
+        analyze(price=float("nan"), eps_ttm=5)
+    with pytest.raises(ValueError, match="eps_ttm"):
+        analyze(price=100, eps_ttm=float("inf"))
+    with pytest.raises(ValueError, match="treasury_yield"):
+        analyze(price=100, eps_ttm=5, treasury_yield=float("nan"))
+    with pytest.raises(ValueError, match="fcf_per_share"):
+        analyze(price=100, eps_ttm=5, fcf_per_share=float("-inf"))
+    with pytest.raises(ValueError, match="eps for 2025"):
+        analyze(
+            price=100,
+            eps_ttm=5,
+            years=[YearBand(2025, high_price=150, low_price=100, eps=float("nan"))],
+        )
+
+
+def test_duplicate_band_year_is_rejected() -> None:
+    with pytest.raises(ValueError, match="duplicate year"):
+        analyze(
+            price=100,
+            eps_ttm=5,
+            years=[
+                YearBand(2025, high_price=150, low_price=100, eps=5),
+                YearBand(2025, high_price=160, low_price=110, eps=5),
+            ],
+        )
+
+
+def test_load_year_bands_rejects_duplicate_year(tmp_path) -> None:
+    path = tmp_path / "band.csv"
+    path.write_text(
+        "year,high_price,low_price,eps\n"
+        "2025,150,100,5\n"
+        "2025,160,110,5\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="duplicate year 2025 at line 3"):
+        load_year_bands(path)
+
+
+def test_load_year_bands_rejects_unknown_include_value(tmp_path) -> None:
+    path = tmp_path / "band.csv"
+    path.write_text(
+        "year,high_price,low_price,eps,include\n2025,150,100,5,maybe\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="invalid include value at line 2"):
+        load_year_bands(path)

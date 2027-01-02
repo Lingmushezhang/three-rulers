@@ -8,6 +8,7 @@ the caller so the source, date, and accounting basis stay visible.
 from __future__ import annotations
 
 import csv
+import math
 import statistics
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -63,7 +64,13 @@ class RulerReport:
         return asdict(self)
 
 
+def _validate_finite(name: str, value: float) -> None:
+    if not math.isfinite(value):
+        raise ValueError(f"{name} must be a finite number")
+
+
 def _validate_positive(name: str, value: float) -> None:
+    _validate_finite(name, value)
     if value <= 0:
         raise ValueError(f"{name} must be greater than zero")
 
@@ -89,13 +96,23 @@ def analyze(
     """
 
     _validate_positive("price", price)
-    if treasury_yield is not None and treasury_yield < 0:
-        raise ValueError("treasury_yield cannot be negative")
+    _validate_finite("eps_ttm", eps_ttm)
+    if treasury_yield is not None:
+        _validate_finite("treasury_yield", treasury_yield)
+        if treasury_yield < 0:
+            raise ValueError("treasury_yield cannot be negative")
+    if fcf_per_share is not None:
+        _validate_finite("fcf_per_share", fcf_per_share)
 
     year_list = list(years)
+    seen_years: set[int] = set()
     for item in year_list:
+        if item.year in seen_years:
+            raise ValueError(f"duplicate year in band: {item.year}")
+        seen_years.add(item.year)
         _validate_positive(f"high_price for {item.year}", item.high_price)
         _validate_positive(f"low_price for {item.year}", item.low_price)
+        _validate_finite(f"eps for {item.year}", item.eps)
         if item.low_price > item.high_price:
             raise ValueError(f"low_price cannot exceed high_price for {item.year}")
 
@@ -175,19 +192,33 @@ def load_year_bands(path: str | Path) -> list[YearBand]:
             raise ValueError(
                 "CSV must contain year, high_price, low_price, and eps columns"
             )
+        seen_years: set[int] = set()
         for line_number, row in enumerate(reader, start=2):
+            include_raw = (row.get("include") or "").strip().lower()
+            if include_raw in {"", "yes", "true", "1"}:
+                include_in_band = True
+            elif include_raw in {"no", "false", "0"}:
+                include_in_band = False
+            else:
+                raise ValueError(
+                    f"invalid include value at line {line_number}: "
+                    f"{include_raw!r} (expected yes or no)"
+                )
             try:
-                rows.append(
-                    YearBand(
-                        year=int(row["year"]),
-                        high_price=float(row["high_price"]),
-                        low_price=float(row["low_price"]),
-                        eps=float(row["eps"]),
-                        note=(row.get("note") or "").strip(),
-                        include_in_band=(row.get("include") or "yes").strip().lower()
-                        not in {"no", "false", "0"},
-                    )
+                band = YearBand(
+                    year=int(row["year"]),
+                    high_price=float(row["high_price"]),
+                    low_price=float(row["low_price"]),
+                    eps=float(row["eps"]),
+                    note=(row.get("note") or "").strip(),
+                    include_in_band=include_in_band,
                 )
             except (TypeError, ValueError) as exc:
                 raise ValueError(f"invalid CSV row at line {line_number}") from exc
+            if band.year in seen_years:
+                raise ValueError(
+                    f"duplicate year {band.year} at line {line_number}"
+                )
+            seen_years.add(band.year)
+            rows.append(band)
     return sorted(rows, key=lambda item: item.year)
